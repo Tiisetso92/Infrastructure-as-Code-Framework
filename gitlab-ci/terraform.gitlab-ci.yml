@@ -1,0 +1,45 @@
+image: 
+  name: hashicorp/terraform:latest
+  entrypoint:
+    - /usr/bin/env
+    - PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+variables:
+  TF_ROOT: ${CI_PROJECT_DIR}/terraform/aws
+
+stages:
+  - validate
+  - plan
+  - apply
+
+.terraform_init:
+  before_script:
+    - cd ${TF_ROOT}
+    - terraform init
+
+validate:
+  stage: validate
+  extends: .terraform_init
+  script:
+    - terraform validate
+
+plan:
+  stage: plan
+  extends: .terraform_init
+  script:
+    - terraform plan -out=plan.tfplan
+  artifacts:
+    name: plan
+    paths:
+      - ${TF_ROOT}/plan.tfplan
+
+apply:
+  stage: apply
+  extends: .terraform_init
+  script:
+    - terraform apply -auto-approve plan.tfplan
+  dependencies:
+    - plan
+  when: manual
+
+

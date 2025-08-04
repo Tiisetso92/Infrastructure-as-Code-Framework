@@ -1,0 +1,25 @@
+image: 
+  name: amazon/aws-cli:latest
+  entrypoint:
+    - /usr/bin/env
+    - PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+variables:
+  CF_ROOT: ${CI_PROJECT_DIR}/cloudformation/aws
+
+stages:
+  - validate
+  - deploy
+
+validate:
+  stage: validate
+  script:
+    - aws cloudformation validate-template --template-body file://${CF_ROOT}/s3_bucket.yaml
+
+deploy:
+  stage: deploy
+  script:
+    - aws cloudformation deploy --template-file ${CF_ROOT}/s3_bucket.yaml --stack-name my-iac-framework-s3-stack --capabilities CAPABILITY_IAM
+  when: manual
+
+
